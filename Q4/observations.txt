@@ -1,0 +1,24 @@
+1. Real-Time Log Monitoring
+The tail -f command continuously displayed new lines appended to app.log in real time,
+without needing to rerun the command.
+
+2. Filtering with grep
+The grep "ERROR" command filtered the live stream to show only lines containing ERROR,
+ignoring INFO and other log levels.
+
+3. Pipes for Command Chaining
+The pipe (|) operator connected tail's output directly into grep's input, and grep's
+output into tee's input, forming a single real-time processing pipeline without
+intermediate files.
+
+4. Dual Output with tee
+The tee -a command displayed matching lines on screen while simultaneously appending
+them into error_report.log, maintaining a persistent record of all errors seen.
+
+5. Suppressing Output with /dev/null
+Redirecting standard output to /dev/null discarded unwanted output while still allowing
+error messages to appear, demonstrating selective suppression of noise.
+
+6. Efficiency of the Pipeline Approach
+This pipeline processes data as it arrives rather than re-reading the entire log file
+each time, making it efficient for continuously growing log files on a live server.

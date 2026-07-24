@@ -1,0 +1,5 @@
+Duplicate found: submissions/student2.txt (same as submissions/student1.txt)
+===== Submission Processing Report =====
+Files Processed: 4
+Duplicates Found: 1
+Files Backed Up: 3

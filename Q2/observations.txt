@@ -1,0 +1,45 @@
+1. Compilation
+The C program was compiled using gcc, which translated the source code into an
+executable binary named process_manager. No compilation errors indicated the
+syntax and included headers were correct.
+
+2. Process Creation with fork()
+The fork() system call was used inside a loop to create 3 child processes. fork()
+returns a different value depending on context: 0 inside the new child process, the
+child's actual PID inside the parent process, and a negative number if creation failed.
+This dual-return behavior is what allows a single piece of code to run different logic
+for parent and child.
+
+3. Child Process Behavior
+Each child printed its own PID using getpid(), then called sleep(10) to simulate doing
+work for 10 seconds, mimicking a slow or stuck request handler in a web server.
+
+4. Non-blocking Monitoring with waitpid() and WNOHANG
+The parent used waitpid() with the WNOHANG flag inside a polling loop, checking every
+second whether each child had finished. WNOHANG is essential here because without it,
+waitpid() would freeze (block) the parent until that specific child exited, defeating
+the purpose of a responsive monitoring loop.
+
+5. Detecting Unresponsive Children
+A 5-second timeout was used to decide when a child should be considered unresponsive.
+Since the children sleep for 10 seconds but the timeout is only 5, this reliably
+triggered the timeout-handling logic for demonstration purposes.
+
+6. Signal Handling: SIGTERM then SIGKILL
+When a child exceeded the timeout, the parent first sent SIGTERM, a polite request
+asking the process to terminate itself gracefully. If the child was still alive shortly
+after, the parent escalated to SIGKILL, a signal that cannot be caught, blocked, or
+ignored by the receiving process, guaranteeing termination.
+
+7. Zombie Prevention
+After sending a termination signal, the parent called waitpid() again, this time without
+WNOHANG, to properly wait for and acknowledge the child's exit. This step is what
+actually removes the process from the system's process table; skipping it would leave
+a zombie process behind even after the child has been killed.
+
+8. Conclusion
+Combining fork() for process creation, waitpid() with WNOHANG for non-blocking
+monitoring, and signal escalation (SIGTERM then SIGKILL) allows a parent process to
+supervise multiple children, detect unresponsive ones, terminate them safely, and
+ensure none linger as zombie processes — directly solving the web server scenario
+described in the question.

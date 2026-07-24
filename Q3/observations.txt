@@ -1,0 +1,43 @@
+1. Fixed-Size Record Design
+An Employee struct was defined with a fixed-size integer ID, a fixed 30-character name
+array, and a float salary. Because every field has a predetermined size, every instance
+of this struct occupies exactly the same number of bytes in the file — this is the
+foundation that makes direct record access possible.
+
+2. Creating the File with open()
+The open() system call was used with O_CREAT (create if missing), O_WRONLY (write-only),
+and O_TRUNC (erase existing content) flags to start with a clean file, returning a file
+descriptor used by all later read/write operations.
+
+3. Writing Records with write()
+Three employee records (Alice, Bob, Charlie) were written using write(), each passing the
+memory address of the emp struct and sizeof(struct Employee) as the exact byte count to
+write. This writes the struct's raw memory layout directly into the file.
+
+4. Random Access with lseek()
+Instead of reading through the file sequentially, lseek(fd, target_record *
+sizeof(struct Employee), SEEK_SET) calculated the exact byte offset of a specific record
+and moved the file cursor there directly. This allows retrieving or updating any record
+in constant time, regardless of file size, rather than scanning from the beginning.
+
+5. Updating a Record In-Place
+Record index 1 (Bob) was read, modified in memory (salary increased), then the cursor
+was moved back to the same offset using lseek() before calling write() again. This
+overwrote only Bob's 34-ish-byte record in place, leaving Alice's and Charlie's records
+completely untouched — demonstrating an update without rewriting the entire file.
+
+6. Verification by Reading All Records
+After closing and reopening the file in read-only mode, a loop used lseek() and read()
+to retrieve all three records by calculated offset and print them, confirming Bob's
+salary was updated while Alice and Charlie remained unchanged.
+
+7. Role of close()
+close() was called after each phase (writing, updating, verifying) to release the file
+descriptor back to the operating system, ensuring data was properly flushed and no
+descriptor leaks occurred.
+
+8. Why System Calls Instead of Standard Library Functions
+Using open()/read()/write()/lseek()/close() directly (instead of fopen()/fread()/fwrite())
+gives precise control over file descriptors, exact byte-level positioning, and avoids the
+extra buffering layer that standard library functions add — appropriate for a
+security-focused utility where exact control over file access is required.

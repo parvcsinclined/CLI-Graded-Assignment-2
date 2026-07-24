@@ -1,0 +1,40 @@
+vi/vim Crash Recovery Mechanisms - Evaluation Report
+
+1. Swap Files
+Vim automatically creates a hidden .filename.swp file while editing, storing unsaved
+changes periodically. If the system crashes before saving, running "vim -r filename"
+detects this swap file and offers to recover the unsaved content. This is Vim's primary
+and most reliable crash-recovery mechanism, since it captures changes continuously
+during editing, not just at save time.
+
+2. Undo History
+Vim maintains an in-memory undo tree during a session, and if 'undofile' is enabled,
+this history persists to disk as a .un~ file. However, undo history only helps recover
+previous states within an active or resumed session - it does not protect against total
+data loss from an ungraceful crash unless persistent undo was explicitly enabled beforehand.
+
+3. Registers
+Registers store copied/deleted text temporarily during a session (like a clipboard).
+They are lost when Vim crashes since they exist only in memory and are not written to
+disk automatically. Registers are not a viable crash-recovery mechanism.
+
+4. Backup Files
+Vim can be configured (via 'set backup') to keep a copy of the original file (filename~)
+before overwriting it on save. This protects against a bad save overwriting good data,
+but it does NOT help recover unsaved changes from a crash, since the backup only
+reflects the last successfully saved version, not in-progress edits.
+
+5. Auto-Recovery (Swap-Based)
+This refers to the same swap file mechanism combined with Vim's automatic detection when
+reopening a file with an existing swap file present - Vim will prompt for recovery
+automatically without needing the -r flag explicitly in many configurations.
+
+6. Recommended Strategy
+The swap file mechanism is the most reliable recovery method for the scenario described,
+because it is enabled by default, updates continuously during editing (not just on
+save), and directly restores unsaved in-progress work after a crash. Backup files and
+registers do not address unsaved data loss, and undo history alone is insufficient
+without persistent undo explicitly configured in advance. Therefore, the best practice
+is to rely on Vim's default swap file behavior, and additionally enable persistent undo
+('set undofile') as a supplementary safeguard for recovering specific edit states across
+sessions.

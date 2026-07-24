@@ -1,0 +1,38 @@
+1. Test Data Creation
+Four sample submission files were created inside the submissions folder. Two files
+(student1.txt and student2.txt) were given identical content to simulate a real
+duplicate-submission scenario, while the other two were given unique content.
+
+2. MD5 Checksum for Duplicate Detection
+The md5sum command was used to generate a unique fingerprint for each file's content.
+Two files with identical content always produce the same hash, regardless of their
+filename, making this a reliable way to detect duplicates rather than just comparing
+filenames.
+
+3. Associative Array for Fast Lookup
+A bash associative array (seen_hashes) was used to remember which hashes had already
+been encountered. This allows each new file's hash to be checked instantly against all
+previous files, rather than comparing every file to every other file one by one.
+
+4. Redirection Operators Used
+The 2>> operator was used to redirect error messages (like failed mkdir or cp commands)
+into a separate errors.log file, keeping them out of the main report. The >> operator was
+used to append report lines without erasing previous entries, and a lone > was used at the
+start of the script to clear out any old report/error files before a fresh run.
+
+5. Loop and Conditional Logic
+A for loop iterated over every file in the submissions folder. Inside it, if conditions
+checked whether the item was a valid file, whether hashing succeeded, and whether the
+hash had already been seen — directing the script to either flag a duplicate or back up
+a unique file accordingly.
+
+6. Script Output
+Running the script processed 4 files, identified 1 duplicate (student2.txt, matching
+student1.txt), and backed up 3 unique files into backup_unique/. No errors were logged,
+confirming the script ran successfully on the test data.
+
+7. Justification of Approach
+Using content-based hashing instead of filename or size comparison ensures duplicates
+are detected accurately even if students rename their files. Separating errors from the
+report keeps the output clean and makes troubleshooting easier without cluttering the
+main summary.
